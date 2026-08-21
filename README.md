@@ -2,8 +2,8 @@
 
 Volvo EX30 (Android Automotive OS) için hızlanma kronometresi. Araç dururken
 **Hazır**'a basılır, araç hareket ettiği anda kronometre kendiliğinden başlar ve
-**50 · 70 · 100 · 120 · 150 km/h** baremlerindeki süreler ölçülür. Manşetteki
-sonuç 0-100 km/h'dir; ölçüm 150 km/h'ye kadar sürer.
+**50 · 70 · 100 · 120 · 140 km/h** baremlerindeki süreler ölçülür. Manşetteki
+sonuç 0-100 km/h'dir; ölçüm 140 km/h'ye kadar sürer.
 
 Geliştirme rehberi ve araçtan doğrulanmış parametre listesi için üst klasördeki
 `prompt.md` dosyasına bakın.
@@ -15,11 +15,25 @@ Geliştirme rehberi ve araçtan doğrulanmış parametre listesi için üst klas
 | **Hazır** | Araç duruyorsa doğrudan kuruma (ARMED) geçer; hareket halindeyse önce "Aracı tam durdurun" der. |
 | **Kalkış** | Hız 0.8 km/h'yi aştığı anda ölçüm başlar. Kalkış anı iki örnek arasına düştüğü için önce v=0'a doğrusal geri interpolasyon yapılır, sonra bir sonraki örnekten hesaplanan ivmeyle rafine edilir. |
 | **Baremler** | Her barem, hızın o değeri geçtiği an örnekler arası doğrusal interpolasyonla bulunur — sonuç örnekleme aralığına yuvarlanmaz. |
-| **Bitiş** | 150 km/h'de biter. Araç 1.5 sn'den uzun durursa veya 60 sn dolarsa ölçüm kapanır; 100 km/h yakalanmışsa sonuç yine geçerli sayılır. |
+| **Bitiş** | 140 km/h'de biter. Araç 1.5 sn'den uzun durursa veya 60 sn dolarsa ölçüm kapanır; 100 km/h yakalanmışsa sonuç yine geçerli sayılır. |
 | **Sıfırla** | Süren ölçümü iptal eder. Ölçüm yokken basılırsa geçmişi temizler. |
 
 Zaman ekseni olarak `CarPropertyValue.getTimestamp()` (VHAL'in ölçüm anı)
 kullanılır; callback'in uygulamaya ulaşma gecikmesi sonuca karışmaz.
+
+## Referans hız: ham mı, gösterge mi
+
+Üst çubuktaki üçüncü düğme (**Ham hız** / **Gösterge hızı**) ölçümün hangi kanala dayanacağını belirler. Düğmenin başlığı o an **aktif olan** referansı gösterir; seçim `SharedPreferences`'a yazılır, uygulama kapansa da korunur.
+
+| Referans | Property | Ne demek |
+|---|---|---|
+| **Ham hız** (varsayılan) | `PERF_VEHICLE_SPEED` | Aracın gerçek hızı. Doğru 0-100 süresi için bu. |
+| Gösterge hızı | `PERF_VEHICLE_SPEED_DISPLAY` | Kadranda yazan değer. Mevzuat gereği gerçek hızın altını göstermez, yani genelde yüksek okur → ondan ölçülen süre daha kısa çıkar. |
+
+- İki kanal da sürekli dinlenir; hangisinin ölçüme gireceğine `SpeedHub` karar verir. Seçilmeyen kanalın anlık değeri hız satırının sağında gösterilir, böylece iki değer arasındaki fark araçta canlı görülür.
+- Seçilen kanal 2 saniye boyunca hiç örnek üretmezse (araç o property'yi sunmuyorsa) diğerine düşülür ve durum satırında uyarı çıkar.
+- Referans değişince süren ölçüm sıfırlanır — zaman ekseni ve kanal değiştiği için yarım ölçüm geçersizdir.
+- **Geçmiş referans bazında tutulur.** Ham ile gösterge süreleri kıyaslanamaz; ekranda yalnızca aktif referansla yapılan ölçümler listelenir (her kanaldan son 5 kayıt).
 
 ## Hız kaynakları (öncelik sırasıyla)
 
@@ -64,6 +78,8 @@ PKG=com.oguzhanyucel.ex30launch
 adb shell am broadcast --user 10 -p $PKG -a $PKG.DEBUG --es cmd sim --ef target 5.3
 adb shell am broadcast --user 10 -p $PKG -a $PKG.DEBUG --es cmd arm
 adb shell am broadcast --user 10 -p $PKG -a $PKG.DEBUG --es cmd reset
+# Ham hız <-> Gösterge hızı arasında geçiş (düğme emülatörde tıklanamıyor)
+adb shell am broadcast --user 10 -p $PKG -a $PKG.DEBUG --es cmd ref
 ```
 
 Doğrulama: hedef 5.300 s verilen simülasyonda uygulama **5.3004 s** ölçtü
@@ -84,7 +100,7 @@ adb shell am start --user 10 -n "com.oguzhanyucel.ex30launch/androidx.car.app.ac
 | Dosya | İş |
 |---|---|
 | `SprintTimer.kt` | Durum makinesi, kalkış anı kestirimi, barem interpolasyonu, geçmiş |
-| `SpeedHub.kt` | Üç kaynağın önceliklendirilmesi, örnekleme aralığı ölçümü |
+| `SpeedHub.kt` | Üç kaynağın önceliklendirilmesi, ham/gösterge kanal seçimi, örnekleme aralığı ölçümü |
 | `CarPropertySpeedSource.kt` | `android.car` yansıma sondası (VHAL dinleyicisi + yedek okuma) |
 | `FallbackSpeedSources.kt` | Car App Library ve GPS yedekleri |
 | `SprintRenderer.kt` | Surface çizimi (dikey/yatay ölçekleme, görünür alan yönetimi) |
