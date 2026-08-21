@@ -24,7 +24,7 @@ Son güncelleme: 27 Temmuz 2026</p>
 
 <p><strong>EX30 0-100</strong>, Volvo EX30 (Android Automotive OS) araç ekranında çalışan bir
 hızlanma kronometresidir. Araç dururken başlatılır, araç hareket ettiği anda süre saymaya
-başlar ve 50, 70, 100, 120, 150 km/h baremlerindeki süreleri gösterir.</p>
+başlar ve 50, 70, 100, 120, 140 km/h baremlerindeki süreleri gösterir.</p>
 
 <h2>Toplanan veriler</h2>
 <p><strong>Uygulama hiçbir veriyi cihaz dışına göndermez.</strong> İnternet izni
@@ -34,8 +34,10 @@ gönderemez. Sunucumuz, analitik aracımız, reklam ağımız veya kullanıcı h
 <h2>Kullanılan izinler ve nedenleri</h2>
 <ul>
   <li><code>android.car.permission.CAR_SPEED</code> — Ölçümün tamamı araç hızına dayanır.
-      Uygulama, aracın <code>PERF_VEHICLE_SPEED</code> değerini okur; bu değer yalnızca
-      ekranda gösterilir ve o anki ölçümün hesabında kullanılır.</li>
+      Uygulama aracın hız değerlerini okur (<code>PERF_VEHICLE_SPEED</code> ham hız ve
+      <code>PERF_VEHICLE_SPEED_DISPLAY</code> gösterge hızı; hangisinin ölçüme esas
+      alınacağını kullanıcı seçer). Bu değerler yalnızca ekranda gösterilir ve o anki
+      ölçümün hesabında kullanılır.</li>
   <li><code>android.permission.ACCESS_FINE_LOCATION</code> — Yalnızca <em>yedek</em> hız
       kaynağıdır. Araç hızı hiç gelmezse uygulama GPS'in bildirdiği hız değerine düşer.
       Konum koordinatları ekranda gösterilmez, kaydedilmez ve hiçbir yere gönderilmez;
@@ -71,7 +73,7 @@ Last updated: 27 July 2026</p>
 
 <p><strong>EX30 0-100</strong> is an acceleration stopwatch that runs on the Volvo EX30
 (Android Automotive OS) car screen. It is armed while the car is stationary, starts timing
-the moment the car moves, and reports times at the 50, 70, 100, 120 and 150 km/h marks.</p>
+the moment the car moves, and reports times at the 50, 70, 100, 120 and 140 km/h marks.</p>
 
 <h2>Data collection</h2>
 <p><strong>The app sends no data off the device.</strong> It does not declare the
@@ -81,8 +83,10 @@ anything. There are no servers, analytics, ads or user accounts.</p>
 <h2>Permissions and why they are needed</h2>
 <ul>
   <li><code>android.car.permission.CAR_SPEED</code> — The whole measurement is based on
-      vehicle speed. The app reads the car's <code>PERF_VEHICLE_SPEED</code> property; the
-      value is only shown on screen and used for the current measurement.</li>
+      vehicle speed. The app reads the car's speed properties (<code>PERF_VEHICLE_SPEED</code>
+      raw speed and <code>PERF_VEHICLE_SPEED_DISPLAY</code> speedometer speed; the user
+      chooses which one the measurement is based on). These values are only shown on screen
+      and used for the current measurement.</li>
   <li><code>android.permission.ACCESS_FINE_LOCATION</code> — Used only as a <em>fallback</em>
       speed source. If vehicle speed is unavailable, the app falls back to the speed reported
       by GPS. Location coordinates are never displayed, stored or transmitted; only the speed
