@@ -20,11 +20,11 @@
 
 <h1>EX30 0-100 — Gizlilik Politikası</h1>
 <p class="meta">Uygulama paketi: <code>com.oguzhanyucel.ex30launch</code><br />
-Son güncelleme: 27 Temmuz 2026</p>
+Son güncelleme: 23 Aralık 2026</p>
 
 <p><strong>EX30 0-100</strong>, Volvo EX30 (Android Automotive OS) araç ekranında çalışan bir
 hızlanma kronometresidir. Araç dururken başlatılır, araç hareket ettiği anda süre saymaya
-başlar ve 50, 70, 100, 120, 140 km/h baremlerindeki süreleri gösterir.</p>
+başlar ve 50, 70, 100, 120, 140, 180 km/h baremlerindeki süreleri gösterir.</p>
 
 <h2>Toplanan veriler</h2>
 <p><strong>Uygulama hiçbir veriyi cihaz dışına göndermez.</strong> İnternet izni
@@ -34,7 +34,7 @@ gönderemez. Sunucumuz, analitik aracımız, reklam ağımız veya kullanıcı h
 <h2>Kullanılan izinler ve nedenleri</h2>
 <ul>
   <li><code>android.car.permission.CAR_SPEED</code> — Ölçümün tamamı araç hızına dayanır.
-      Uygulama aracın hız değerlerini okur (<code>PERF_VEHICLE_SPEED</code> ham hız ve
+      Uygulama aracın hız değerlerini okur (<code>PERF_VEHICLE_SPEED</code> gerçek hız ve
       <code>PERF_VEHICLE_SPEED_DISPLAY</code> gösterge hızı; hangisinin ölçüme esas
       alınacağını kullanıcı seçer). Bu değerler yalnızca ekranda gösterilir ve o anki
       ölçümün hesabında kullanılır.</li>
@@ -47,8 +47,12 @@ gönderemez. Sunucumuz, analitik aracımız, reklam ağımız veya kullanıcı h
 </ul>
 
 <h2>Verinin saklanması</h2>
-<p>Son beş ölçümün süreleri yalnızca uygulama çalışırken bellekte tutulur. Uygulama
-kapatıldığında bu kayıtlar silinir; kalıcı dosya veya veritabanı yazılmaz.</p>
+<p>En iyi 20 ölçümün süreleri, ara barem süreleri, ölçüm tarihi ve hangi hız kanalının
+kullanıldığı bilgisi <strong>cihazda kalıcı olarak</strong> saklanır (uygulamanın kendi
+özel ayar alanında). Bu kayıtlar cihaz dışına gönderilmez, başka uygulamalarla paylaşılmaz
+ve kişisel veri içermez; konum, rota veya kimlik bilgisi kaydedilmez. Uygulamayı
+kaldırdığınızda bu kayıtlar da silinir. Ayrıca o oturuma ait son ölçümler yalnızca uygulama
+açıkken bellekte tutulur.</p>
 
 <h2>Üçüncü taraflar</h2>
 <p>Uygulama üçüncü taraf SDK, reklam ağı veya analitik kitaplığı içermez. Yalnızca
@@ -58,7 +62,8 @@ Google'ın Android for Cars App Library (androidx.car.app) kitaplığını kulla
 <p>Uygulama çocuklara yönelik değildir ve çocuklardan bilerek veri toplamaz.</p>
 
 <h2>Güvenli kullanım</h2>
-<p>Uygulama bir ölçüm aracıdır; hız limitlerini veya trafik kurallarını değiştirmez.
+<p>Uygulama her açılışta bir güvenlik uyarısı gösterir ve kullanıcı onayı alır; onay verilmezse
+uygulama kapanır. Uygulama bir ölçüm aracıdır; hız limitlerini veya trafik kurallarını değiştirmez.
 Ölçümlerin yalnızca yasal ve güvenli koşullarda, tercihen kapalı pistte yapılması
 kullanıcının sorumluluğundadır.</p>
 
@@ -69,11 +74,11 @@ kullanıcının sorumluluğundadır.</p>
 
 <h1>EX30 0-100 — Privacy Policy</h1>
 <p class="meta">Package: <code>com.oguzhanyucel.ex30launch</code><br />
-Last updated: 27 July 2026</p>
+Last updated: 23 December 2026</p>
 
 <p><strong>EX30 0-100</strong> is an acceleration stopwatch that runs on the Volvo EX30
 (Android Automotive OS) car screen. It is armed while the car is stationary, starts timing
-the moment the car moves, and reports times at the 50, 70, 100, 120 and 140 km/h marks.</p>
+the moment the car moves, and reports times at the 50, 70, 100, 120, 140 and 180 km/h marks.</p>
 
 <h2>Data collection</h2>
 <p><strong>The app sends no data off the device.</strong> It does not declare the
@@ -84,7 +89,7 @@ anything. There are no servers, analytics, ads or user accounts.</p>
 <ul>
   <li><code>android.car.permission.CAR_SPEED</code> — The whole measurement is based on
       vehicle speed. The app reads the car's speed properties (<code>PERF_VEHICLE_SPEED</code>
-      raw speed and <code>PERF_VEHICLE_SPEED_DISPLAY</code> speedometer speed; the user
+      true speed and <code>PERF_VEHICLE_SPEED_DISPLAY</code> speedometer speed; the user
       chooses which one the measurement is based on). These values are only shown on screen
       and used for the current measurement.</li>
   <li><code>android.permission.ACCESS_FINE_LOCATION</code> — Used only as a <em>fallback</em>
@@ -96,8 +101,11 @@ anything. There are no servers, analytics, ads or user accounts.</p>
 </ul>
 
 <h2>Storage</h2>
-<p>The last five measurement times are kept in memory only while the app is running and are
-discarded when it closes. No files or databases are written.</p>
+<p>The best 20 measurements — the 0-100 time, the intermediate split times, the date and which
+speed channel was used — are stored <strong>persistently on the device</strong>, in the app's own
+private preferences. These records are never sent off the device or shared with other apps and
+contain no personal data: no location, route or identity information is stored. Uninstalling the
+app removes them. Session-only measurements are kept in memory while the app runs.</p>
 
 <h2>Third parties</h2>
 <p>The app contains no third-party SDKs, ad networks or analytics libraries. It uses only
@@ -107,7 +115,8 @@ Google's Android for Cars App Library (androidx.car.app).</p>
 <p>The app is not directed at children and does not knowingly collect data from them.</p>
 
 <h2>Safe use</h2>
-<p>The app is a measuring tool; it does not change speed limits or traffic rules. It is the
+<p>The app shows a safety warning on every launch and requires the user to accept it; if it is
+not accepted the app closes. The app is a measuring tool; it does not change speed limits or traffic rules. It is the
 user's responsibility to perform measurements only under legal and safe conditions,
 preferably on a closed track.</p>
 
